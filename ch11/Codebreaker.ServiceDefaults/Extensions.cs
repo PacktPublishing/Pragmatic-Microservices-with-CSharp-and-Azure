@@ -9,6 +9,8 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 
 using OpenTelemetry;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
@@ -51,6 +53,7 @@ public static class Extensions
         {
             logging.IncludeFormattedMessage = true;
             logging.IncludeScopes = true;
+            logging.AddOtlpExporter();
         });
 
         builder.Services.AddOpenTelemetry()
@@ -64,7 +67,19 @@ public static class Extensions
                     .AddMeter("System.Net.NameResolution")
                     .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation();
+                    .AddRuntimeInstrumentation()
+                    .AddOtlpExporter();
+
+                var collectorEndpoint = builder.Configuration[EnvVarNames.OtelCollectorMetricsEndpoint];
+                if (!string.IsNullOrEmpty(collectorEndpoint))
+                {
+                    metrics.AddOtlpExporter("collector", options =>
+                    {
+                        options.Endpoint = new Uri(new Uri(collectorEndpoint), "/v1/metrics");
+                        options.Protocol = OtlpExportProtocol.HttpProtobuf;
+                        options.Headers = string.Empty;
+                    });
+                }
             })
             .WithTracing(tracing =>
             {
@@ -77,7 +92,8 @@ public static class Extensions
                     )
                     // Uncomment the following line to enable gRPC instrumentation (requires the OpenTelemetry.Instrumentation.GrpcNetClient package)
                     //.AddGrpcClientInstrumentation()
-                    .AddHttpClientInstrumentation();
+                    .AddHttpClientInstrumentation()
+                    .AddOtlpExporter();
             });
 
         builder.AddOpenTelemetryExporters();
@@ -87,11 +103,6 @@ public static class Extensions
 
     private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        // Always add the OTLP exporter - it will read OTEL_EXPORTER_OTLP_ENDPOINT from the environment at runtime
-        // This ensures the exporter works even when the environment variable is set via Aspire callbacks
-        // OpenTelemetry SDK reads directly from Environment.GetEnvironmentVariable, not from IConfiguration
-        builder.Services.AddOpenTelemetry().UseOtlpExporter();
-
         // Azure Monitor integration
         if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
         {

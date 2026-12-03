@@ -10,33 +10,14 @@ processors:
   batch:
 
 exporters:
-  debug:
-    verbosity: detailed
-  otlp/aspire:
-    endpoint: ${env:ASPIRE_ENDPOINT}
-    headers:
-      x-otlp-api-key: ${env:ASPIRE_API_KEY}
-    tls:
-        insecure: ${env:ASPIRE_INSECURE}
-        insecure_skip_verify: true
   prometheus:
     endpoint: 0.0.0.0:9464
     const_labels:
       environment: development
-  
+
 service:
   pipelines:
-    traces:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [otlp/aspire]
-    logs:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [otlp/aspire]
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters:
-        - otlp/aspire
-        - prometheus
+      exporters: [prometheus]

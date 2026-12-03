@@ -28,7 +28,7 @@ graph TB
     subgraph "Host Machine"
         GameAPIs[GameAPIs<br/>.NET Project]
         Bot[Bot<br/>.NET Project]
-        Dashboard[Aspire Dashboard<br/>localhost:18889]
+        Dashboard[Aspire Dashboard]
     end
     
     subgraph "Docker Containers"
@@ -37,12 +37,11 @@ graph TB
         Graf[Grafana<br/>grafana:3000]
     end
     
-    GameAPIs -->|OTLP HTTP<br/>https://localhost:XXXXX| Collector
-    Bot -->|OTLP HTTP<br/>https://localhost:XXXXX| Collector
-    
-    Collector -->|OTLP<br/>host.docker.internal:18889| Dashboard
-    Collector -->|Metrics Export<br/>:9464/metrics| Prom
-    
+    GameAPIs -->|Logs, traces, metrics| Dashboard
+    Bot -->|Logs, traces, metrics| Dashboard
+    GameAPIs -->|OTLP HTTP metrics| Collector
+    Bot -->|OTLP HTTP metrics| Collector
+
     Prom -->|Scrape<br/>otelcollector:9464| Collector
     Graf -->|Query| Prom
     
@@ -58,16 +57,13 @@ graph TB
 
 ### 1. OpenTelemetry Collector
 
-**Purpose**: Receives, processes, and exports telemetry data from applications.
+**Purpose**: Receives application metrics and exposes them to Prometheus.
 
 **Container Configuration**:
 ```csharp
 var otelCollector = builder.AddOpenTelemetryCollector("otelcollector")
     .WithConfig("../otelcollector/config.yaml")
-    .WithEndpoint(targetPort: 9464, name: "prometheus")
-    .WithEnvironment("ASPIRE_ENDPOINT", collectorDashboardUrl)
-    .WithEnvironment("ASPIRE_API_KEY", dashboardOtlpApiKey ?? string.Empty)
-    .WithEnvironment("ASPIRE_INSECURE", isHttpsEnabled ? "false" : "true");
+    .WithEndpoint(targetPort: 9464, name: "prometheus");
 ```
 
 **Exposed Ports**:
@@ -88,44 +84,22 @@ receivers:
 
 processors:
   batch:
-    timeout: 1s
-    send_batch_size: 1024
 
 exporters:
-  otlp:
-    endpoint: ${env:ASPIRE_ENDPOINT}
-    tls:
-      insecure: ${env:ASPIRE_INSECURE}
-    headers:
-      x-otlp-api-key: ${env:ASPIRE_API_KEY}
-
   prometheus:
-    endpoint: "0.0.0.0:9464"
-    namespace: codebreaker
+    endpoint: 0.0.0.0:9464
     const_labels:
       environment: development
 
-extensions:
-  health_check:
-    endpoint: 0.0.0.0:13233
-    path: /
-
 service:
-  extensions: [health_check]
   pipelines:
-    traces:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [otlp]
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp, prometheus]
-    logs:
-      receivers: [otlp]
-      processors: [batch]
-      exporters: [otlp]
+      exporters: [prometheus]
 ```
+
+The integration configures the collector health check separately.
 
 ### 2. Prometheus
 
@@ -207,67 +181,16 @@ providers:
 
 ### 4. Service Configuration (GameAPIs & Bot)
 
-**Purpose**: Configure .NET projects to send telemetry to OpenTelemetry Collector.
+**Purpose**: Send logs, traces, and metrics directly to the dashboard, and a second metrics stream to the collector.
 
 **AppHost Configuration**:
 ```csharp
-gameApis.WithEnvironment(async context =>
-{
-    // Projects run on host, use localhost with the proxied port
-    var collectorEndpoint = await otelCollector.GetEndpoint("http")
-        .GetValueAsync(context.CancellationToken);
-    
-    context.EnvironmentVariables["OTEL_EXPORTER_OTLP_ENDPOINT"] = collectorEndpoint!;
-    context.EnvironmentVariables["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf";
-})
-.WaitFor(grafana)
-.WaitFor(otelCollector);
+gameApis.WithEnvironment(EnvVarNames.OtelCollectorMetricsEndpoint, otelCollector.GetEndpoint("http"))
+    .WaitFor(grafana)
+    .WaitFor(otelCollector);
 ```
 
-**ServiceDefaults Configuration** (`Codebreaker.ServiceDefaults/Extensions.cs`):
-```csharp
-public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) 
-    where TBuilder : IHostApplicationBuilder
-{
-    builder.Services.AddOpenTelemetry()
-        .WithMetrics(metrics =>
-        {
-            metrics
-                .AddMeter("EntityFramework.Core")
-                .AddMeter("Microsoft.AspNetCore.Hosting")
-                .AddMeter("Microsoft.AspNetCore.Server.Kestrel")
-                .AddMeter("System.Net.Http")
-                .AddMeter("System.Net.NameResolution")
-                .AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation()
-                .AddRuntimeInstrumentation();
-        })
-        .WithTracing(tracing =>
-        {
-            tracing.AddSource(builder.Environment.ApplicationName)
-                .AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation();
-        });
-
-    builder.AddOpenTelemetryExporters();
-    return builder;
-}
-
-private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) 
-    where TBuilder : IHostApplicationBuilder
-{
-    // Always add OTLP exporter - reads OTEL_EXPORTER_OTLP_ENDPOINT at runtime
-    builder.Services.AddOpenTelemetry().UseOtlpExporter();
-
-    // Azure Monitor integration (optional)
-    if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
-    {
-        builder.Services.AddOpenTelemetry().UseAzureMonitor();
-    }
-
-    return builder;
-}
-```
+Aspire supplies the dashboard's standard OTLP environment variables. Service defaults register signal-specific OTLP exporters for the dashboard and, when `OTEL_COLLECTOR_METRICS_ENDPOINT` is present, a separate HTTP/protobuf metrics exporter for the collector.
 
 ## Telemetry Flow
 
@@ -281,17 +204,10 @@ sequenceDiagram
     participant Graf as Grafana
 
     App->>SDK: Generate telemetry<br/>(traces, metrics, logs)
-    SDK->>SDK: Read OTEL_EXPORTER_OTLP_ENDPOINT<br/>OTEL_EXPORTER_OTLP_PROTOCOL
-    SDK->>Coll: Send OTLP HTTP<br/>https://localhost:XXXXX
-    
-    Coll->>Coll: Process (batch)
-    
-    par Export to Dashboard
-        Coll->>Dash: OTLP<br/>host.docker.internal:18889
-    and Export to Prometheus
-        Coll->>Coll: Expose metrics<br/>:9464/metrics
-        Prom->>Coll: Scrape metrics<br/>otelcollector:9464
-    end
+    SDK->>Dash: Send logs, traces, and metrics
+    SDK->>Coll: Send metrics over OTLP HTTP
+    Coll->>Coll: Process and expose metrics
+    Prom->>Coll: Scrape metrics<br/>otelcollector:9464
     
     Graf->>Prom: Query metrics
     Prom-->>Graf: Return data
@@ -305,16 +221,9 @@ sequenceDiagram
 **Services (GameAPIs & Bot)**:
 | Variable | Value | Purpose |
 |----------|-------|---------|
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `https://localhost:XXXXX` | Collector endpoint (proxied) |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | Force HTTP protocol (not gRPC) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Aspire dashboard endpoint | Dashboard telemetry destination |
+| `OTEL_COLLECTOR_METRICS_ENDPOINT` | Collector's proxied HTTP endpoint | Additional Prometheus metrics destination |
 | `OTEL_SERVICE_NAME` | `gameapis` / `bot` | Service identifier |
-
-**OpenTelemetry Collector**:
-| Variable | Value | Purpose |
-|----------|-------|---------|
-| `ASPIRE_ENDPOINT` | `http://host.docker.internal:18889` | Aspire Dashboard OTLP endpoint |
-| `ASPIRE_API_KEY` | `<api-key>` | Dashboard authentication |
-| `ASPIRE_INSECURE` | `true` / `false` | TLS configuration |
 
 ### Network Architecture
 
@@ -323,7 +232,7 @@ graph LR
     subgraph "Localhost (Host)"
         A[GameAPIs<br/>Process]
         B[Bot<br/>Process]
-        C[Aspire Dashboard<br/>:18889]
+        C[Aspire Dashboard]
     end
     
     subgraph "Docker Network (aspire-container-network)"
@@ -332,9 +241,10 @@ graph LR
         F[grafana<br/>172.x.x.x]
     end
     
+    A -->|"OTLP"| C
+    B -->|"OTLP"| C
     A -->|"localhost:XXXXX<br/>(Aspire Proxy)"| D
     B -->|"localhost:XXXXX<br/>(Aspire Proxy)"| D
-    D -->|"host.docker.internal:18889"| C
     D <-->|"otelcollector:9464"| E
     E <-->|"prometheus:9090"| F
     
@@ -347,9 +257,9 @@ graph LR
 ```
 
 **Key Points**:
-1. **Host Processes ? Containers**: Use Aspire-provided localhost proxy URLs
-2. **Container ? Host**: Use `host.docker.internal`
-3. **Container ? Container**: Use container names (Docker DNS)
+1. Host processes reach the collector through an Aspire-provided localhost proxy.
+2. Host processes export dashboard telemetry directly to the dashboard.
+3. Containers reach one another using container names (Docker DNS).
 
 ## Troubleshooting
 
@@ -360,62 +270,11 @@ graph LR
 - Prometheus returns "Empty query result"
 - OTel Collector logs show no incoming data
 
-**Diagnosis**:
-```csharp
-// Add to Program.cs for debugging
-Console.WriteLine($"OTEL_EXPORTER_OTLP_ENDPOINT: {Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT")}");
-Console.WriteLine($"OTEL_EXPORTER_OTLP_PROTOCOL: {Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_PROTOCOL")}");
+**Diagnosis**: Check the service's `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_COLLECTOR_METRICS_ENDPOINT` environment variables in the dashboard. The first must point to the dashboard; the second must point to the collector's proxied HTTP endpoint. Generate API traffic and check both the dashboard and Prometheus.
 
-try {
-    var addresses = System.Net.Dns.GetHostAddresses("otelcollector");
-    Console.WriteLine($"DNS Resolution: {string.Join(", ", addresses)}");
-}
-catch (Exception ex) {
-    Console.WriteLine($"DNS FAILED: {ex.Message}");
-}
-```
+### Issue 2: Collector Cannot Reach the Dashboard
 
-**Common Causes & Solutions**:
-
-| Cause | Solution |
-|-------|----------|
-| ? Environment variable not set | Use `WithEnvironment` callback (not string value) |
-| ? Wrong protocol (gRPC vs HTTP) | Set `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` |
-| ? DNS resolution fails | Use `GetEndpoint("http")` for localhost proxy |
-| ? OTLP exporter not enabled | Always call `UseOtlpExporter()` in ServiceDefaults |
-| ? No traffic generated | Make API calls to generate telemetry |
-
-**Fix Example**:
-```csharp
-// ? WRONG - Host process can't resolve container name
-context.EnvironmentVariables["OTEL_EXPORTER_OTLP_ENDPOINT"] = "http://otelcollector:4318";
-
-// ? CORRECT - Use Aspire proxy URL
-var endpoint = await otelCollector.GetEndpoint("http").GetValueAsync(ct);
-context.EnvironmentVariables["OTEL_EXPORTER_OTLP_ENDPOINT"] = endpoint!;
-context.EnvironmentVariables["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf";
-```
-
-### Issue 2: OTel Collector Can't Reach Aspire Dashboard
-
-**Symptoms**:
-```
-grpc: addrConn.createTransport failed to connect to {Addr: "localhost:16263"}
-connection refused
-```
-
-**Cause**: Collector container using `localhost` to reach dashboard on host.
-
-**Solution**:
-```csharp
-// ? WRONG
-.WithEnvironment("ASPIRE_ENDPOINT", "http://localhost:18889")
-
-// ? CORRECT
-var dashboardUrl = builder.Configuration["ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL"];
-var collectorDashboardUrl = dashboardUrl.Replace("localhost", "host.docker.internal");
-.WithEnvironment("ASPIRE_ENDPOINT", collectorDashboardUrl)
-```
+A dashboard bound to localhost cannot be reached through `host.docker.internal`. Services export directly to the dashboard instead; the collector only handles the separate Prometheus metrics stream.
 
 ### Issue 3: Grafana Authentication Errors
 
@@ -462,25 +321,9 @@ scrape_configs:
       - targets: ['otelcollector:9464']  # Container name, not localhost
 ```
 
-### Issue 5: Environment Variable Timing Issues
+### Issue 5: Missing Collector Metrics
 
-**Symptoms**:
-- Environment variable set in logs but OTLP exporter not working
-- Conditional `UseOtlpExporter()` not called
-
-**Cause**: Environment callbacks execute after `builder.Services.AddOpenTelemetry()`.
-
-**Solution**:
-```csharp
-// ? WRONG - Checks too early
-bool useOtlp = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
-if (useOtlp) {
-    builder.Services.AddOpenTelemetry().UseOtlpExporter();
-}
-
-// ? CORRECT - Always enable, reads env var at runtime
-builder.Services.AddOpenTelemetry().UseOtlpExporter();
-```
+Verify that `OTEL_COLLECTOR_METRICS_ENDPOINT` is present in the service environment and that the collector is healthy. The collector exporter uses HTTP/protobuf and `/v1/metrics`.
 
 ### Issue 6: Grafana Can't Connect to Prometheus
 
@@ -607,25 +450,16 @@ Some metrics only appear after there's been activity:
 
 ### 1. Check OTel Collector Logs
 
-```bash
-docker logs $(docker ps --filter "name=otelcollector" --format "{{.ID}}") --tail 50
-```
-
-**Expected Output** (after generating traffic):
-```
-info    otlpreceiver    Traces request received    {"#spans": 5}
-info    otlpreceiver    Metrics request received   {"#metrics": 20}
-info    otlpreceiver    Logs request received      {"#logs": 10}
-```
+Inspect the collector's console logs in the Aspire dashboard for receiver or exporter errors. It receives metrics only; logs and traces go directly to the dashboard.
 
 ### 2. Verify Service Configuration
 
 Check Aspire Dashboard ? Resource ? Environment Variables:
 
 ```
-? OTEL_EXPORTER_OTLP_ENDPOINT = https://localhost:XXXXX
-? OTEL_EXPORTER_OTLP_PROTOCOL = http/protobuf
-? OTEL_SERVICE_NAME = gameapis
+OTEL_EXPORTER_OTLP_ENDPOINT = <dashboard endpoint>
+OTEL_COLLECTOR_METRICS_ENDPOINT = <collector HTTP endpoint>
+OTEL_SERVICE_NAME = gameapis
 ```
 
 ### 3. Test Prometheus
@@ -637,7 +471,7 @@ Check Aspire Dashboard ? Resource ? Environment Variables:
 http_server_request_duration_seconds_count
 ```
 
-**Expected**: Multiple time series with labels (service_name, http_route, http_response_status_code)
+**Expected**: Multiple time series with labels such as `exported_job`, `http_route`, and `http_response_status_code`.
 
 ### 4. Test Grafana
 
@@ -674,7 +508,7 @@ graph TB
         D["Container<br/>(Prometheus)"]
         
         A -->|"localhost:XXXXX<br/>(Aspire Proxy)"| B
-        B -->|"host.docker.internal"| C
+        A -->|"OTLP"| C
         B <-->|"Container Name<br/>(Docker DNS)"| D
     end
     
@@ -685,10 +519,10 @@ graph TB
 ```
 
 **Key Rules**:
-1. **Host ? Container**: Use Aspire localhost proxy (`https://localhost:XXXXX`)
-2. **Container ? Host**: Use `host.docker.internal`
-3. **Container ? Container**: Use container name (e.g., `otelcollector`)
-4. **Never use**: Container names from host processes (DNS won't resolve)
+1. **Host to collector**: Use the Aspire localhost proxy.
+2. **Host to dashboard**: Use Aspire's dashboard OTLP endpoint.
+3. **Container to container**: Use the container name (e.g., `otelcollector`).
+4. Do not use container DNS names from host processes.
 
 ### 2. OpenTelemetry Protocol Selection
 
@@ -697,33 +531,11 @@ graph TB
 - gRPC uses port **4317**
 - HTTP uses port **4318**
 
-**Solution**:
-```csharp
-// Force HTTP protocol
-context.EnvironmentVariables["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf";
-```
+The additional collector metrics exporter explicitly uses HTTP/protobuf. The dashboard exporter uses Aspire's injected configuration.
 
-### 3. Environment Variable Timing
+### 3. Aspire Automatic Endpoint Configuration
 
-**Problem**: Aspire sets environment variables via callbacks that execute **after** service initialization.
-
-**Impact**:
-```csharp
-// ? This check happens BEFORE callback sets the variable
-bool useOtlp = !string.IsNullOrWhiteSpace(
-    builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]
-);
-```
-
-**Solution**: Always enable OTLP exporter; it reads environment variables at runtime.
-
-### 4. Aspire Automatic Endpoint Configuration
-
-**Aspire automatically sets** `OTEL_EXPORTER_OTLP_ENDPOINT` for all project resources to point to the dashboard.
-
-**To override**:
-- Must use **environment callback** (not direct `WithEnvironment(name, value)`)
-- Callback executes later and can override automatic configuration
+Aspire supplies `OTEL_EXPORTER_OTLP_ENDPOINT` for project resources. Leave it pointing to the dashboard and use `OTEL_COLLECTOR_METRICS_ENDPOINT` for the additional metrics exporter.
 
 ### 5. Container Endpoint Exposure
 
@@ -847,4 +659,4 @@ This setup provides a complete observability stack for .NET Aspire applications:
 ? **Multiple destinations**: Aspire Dashboard (dev) + Prometheus/Grafana (production-like)  
 ? **Flexible architecture**: Easy to swap components or add new destinations  
 
-The key challenge was understanding the **network topology** between host processes and containers, and configuring **environment variables at the right time** to override Aspire's defaults.
+Services send telemetry directly to the dashboard and export a separate metrics stream to the collector.
