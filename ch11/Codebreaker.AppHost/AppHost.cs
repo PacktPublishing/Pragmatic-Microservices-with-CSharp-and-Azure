@@ -1,8 +1,11 @@
 using Codebreaker.ServiceDefaults;
 using Codebreaker.AppHost.Extensions;
-using static Codebreaker.ServiceDefaults.ServiceNames;
 
 using Microsoft.Extensions.Configuration;
+
+using static Codebreaker.ServiceDefaults.ServiceNames;
+
+
 
 var builder = DistributedApplication.CreateBuilder(args);
 
