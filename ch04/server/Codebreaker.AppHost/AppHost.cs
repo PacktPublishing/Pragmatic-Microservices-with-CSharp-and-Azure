@@ -8,7 +8,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 CodebreakerSettings settings = new();
 builder.Configuration.GetSection("CodebreakerSettings").Bind(settings);
 
-var gameApis = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+var gameApis = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithHttpHealthCheck("/health")
     .WithEnvironment(EnvVarNames.DataStore, settings.DataStore.ToString())
     .WithExternalHttpEndpoints();
