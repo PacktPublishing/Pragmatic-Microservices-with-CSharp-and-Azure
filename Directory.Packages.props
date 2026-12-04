@@ -29,17 +29,17 @@
     <PackageVersion Include="Aspire.Hosting.Azure.SignalR" Version="13.2.0" />
     <PackageVersion Include="Aspire.Hosting.Azure.Sql" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Hosting.MongoDB" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.MongoDB" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.MySql" Version="13.2.0" />
     <PackageVersion Include="Aspire.Hosting.Kafka" Version="13.2.0" />
     <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="13.2.0" />
     <PackageVersion Include="Aspire.Hosting.Redis" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Testing" Version="13.2.0" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.Cosmos" Version="17.0.1" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="17.0.1" />
     <PackageVersion Include="Aspire.MongoDB.Driver.v3" Version="9.5.2" />
-    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.1" />
     <PackageVersion Include="Aspire.Pomelo.EntityFrameworkCore.MySql" Version="13.2.0" />
     <PackageVersion Include="Aspire.StackExchange.Redis" Version="13.2.0" />
     <PackageVersion Include="Aspire.StackExchange.Redis.DistributedCaching" Version="13.2.0" />
@@ -47,7 +47,7 @@
     <PackageVersion Include="Azure.Identity" Version="1.18.0" />
     <PackageVersion Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
     <PackageVersion Include="BlazorApplicationInsights" Version="3.3.0" />
-    <PackageVersion Include="CNinnovation.Codebreaker.Analyzers" Version="3.8.0" />
+    <PackageVersion Include="CNinnovation.Codebreaker.Analyzers" Version="3.9.0" />
     <PackageVersion Include="CNinnovation.Codebreaker.BackendModels" Version="3.8.0" />
     <PackageVersion Include="CNinnovation.Codebreaker.Cosmos" Version="3.9.0" />
     <PackageVersion Include="CNinnovation.Codebreaker.GamesClient" Version="3.9.0" />
@@ -75,13 +75,13 @@
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Authentication.WebAssembly.Msal" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Azure.AppConfiguration.AspNetCore" Version="8.4.0" />
-    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.54.1" />
+    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.64.0" />
     <PackageVersion Include="Microsoft.Azure.SignalR" Version="1.32.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Cosmos" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Cosmos" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Azure" Version="1.14.1" />
@@ -111,9 +111,9 @@
     <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
     <PackageVersion Include="MongoDB.EntityFrameworkCore" Version="9.0.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0-rc.2" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL.Design" Version="1.1.0" />
-    <PackageVersion Include="Npgsql.Json.NET" Version="9.0.4" />
+    <PackageVersion Include="Npgsql.Json.NET" Version="11.0.0" />
     <PackageVersion Include="NUnit" Version="4.4.0" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.11.2" />
     <PackageVersion Include="NUnit3TestAdapter" Version="5.2.0" />
