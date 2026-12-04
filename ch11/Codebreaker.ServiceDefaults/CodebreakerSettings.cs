@@ -25,8 +25,18 @@ public enum EmulatorOption
     UseAzure
 }
 
+public enum PublishEnvironment
+{
+    ContainerApps,
+    AppService,
+    DockerCompose,
+    Kubernetes
+}
+
 public class CodebreakerSettings
 {
+    public PublishEnvironment PublishEnvironment { get; set; } = PublishEnvironment.ContainerApps;
+
     public DataStoreType DataStore { get; set; } = DataStoreType.InMemory;
 
     public EmulatorOption UseEmulator { get; set; } = EmulatorOption.PreferDocker;

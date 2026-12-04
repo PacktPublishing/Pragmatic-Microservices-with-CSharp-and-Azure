@@ -9,6 +9,13 @@ var builder = DistributedApplication.CreateBuilder(args);
 CodebreakerSettings settings = new();
 builder.Configuration.GetSection("CodebreakerSettings").Bind(settings);
 
+switch (settings.PublishEnvironment)
+{
+    case PublishEnvironment.ContainerApps:
+        builder.AddAzureContainerAppEnvironment("codebreaker-cae");
+        break;
+}
+
 var gameApis = builder.AddDotnetProject(GamesAPIs, "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithHttpHealthCheck("/health")
     .WithEnvironment(EnvVarNames.DataStore, settings.DataStore.ToString())
