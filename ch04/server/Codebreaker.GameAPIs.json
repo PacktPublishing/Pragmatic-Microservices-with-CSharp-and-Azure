@@ -1,0 +1,547 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "Codebreaker.GameAPIs | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/games": {
+      "post": {
+        "tags": [
+          "Games API"
+        ],
+        "summary": "Creates and starts a game",
+        "operationId": "CreateGame",
+        "requestBody": {
+          "description": "The game type and the player name of the game to create",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateGameResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Games API"
+        ],
+        "summary": "Get games based on query parameters",
+        "operationId": "GetGames",
+        "parameters": [
+          {
+            "name": "gameType",
+            "in": "query",
+            "description": "The game type to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "playerName",
+            "in": "query",
+            "description": "The player name to filter by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "The date to filter by",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ended",
+            "in": "query",
+            "description": "Whether to filter by ended games",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Game"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/games/{id}": {
+      "patch": {
+        "tags": [
+          "Games API"
+        ],
+        "summary": "End the game or set a move",
+        "operationId": "SetMove",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the game to set a move",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The data for creating the move",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateGameResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Games API"
+        ],
+        "summary": "Gets a game by the given id",
+        "operationId": "GetGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the game to get",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Games API"
+        ],
+        "summary": "Deletes the game with the given id",
+        "description": "Deletes a game from the database",
+        "operationId": "DeleteGame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the game to delete or cancel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateGameRequest": {
+        "required": [
+          "gameType",
+          "playerName"
+        ],
+        "type": "object",
+        "properties": {
+          "gameType": {
+            "$ref": "#/components/schemas/GameType"
+          },
+          "playerName": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateGameResponse": {
+        "required": [
+          "id",
+          "gameType",
+          "playerName",
+          "numberCodes",
+          "maxMoves",
+          "fieldValues"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameType": {
+            "$ref": "#/components/schemas/GameType"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "numberCodes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maxMoves": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "fieldValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Game": {
+        "required": [
+          "id",
+          "gameType",
+          "playerName",
+          "startTime",
+          "numberCodes",
+          "maxMoves",
+          "fieldValues",
+          "codes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameType": {
+            "type": "string"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "playerIsAuthenticated": {
+            "type": "boolean"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "duration": {
+            "pattern": "^-?(\\d+\\.)?\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,7})?$",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastMoveNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "numberCodes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "maxMoves": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isVictory": {
+            "type": "boolean"
+          },
+          "fieldValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Move"
+            }
+          }
+        }
+      },
+      "GameError": {
+        "required": [
+          "code",
+          "message",
+          "target"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "details": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GameType": {
+        "enum": [
+          "Game6x4",
+          "Game6x4Mini",
+          "Game8x5",
+          "Game5x5x4"
+        ]
+      },
+      "Move": {
+        "required": [
+          "id",
+          "moveNumber",
+          "guessPegs",
+          "keyPegs"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moveNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "guessPegs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "keyPegs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpdateGameRequest": {
+        "required": [
+          "id",
+          "gameType",
+          "playerName",
+          "moveNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameType": {
+            "$ref": "#/components/schemas/GameType"
+          },
+          "playerName": {
+            "type": "string"
+          },
+          "moveNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "end": {
+            "type": "boolean",
+            "default": false
+          },
+          "guessPegs": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpdateGameResponse": {
+        "required": [
+          "id",
+          "gameType",
+          "moveNumber",
+          "ended",
+          "isVictory",
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gameType": {
+            "$ref": "#/components/schemas/GameType"
+          },
+          "moveNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "ended": {
+            "type": "boolean"
+          },
+          "isVictory": {
+            "type": "boolean"
+          },
+          "results": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Games API"
+    }
+  ]
+}

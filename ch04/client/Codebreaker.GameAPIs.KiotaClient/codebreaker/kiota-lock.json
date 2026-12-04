@@ -1,9 +1,10 @@
 {
-  "descriptionHash": "817DB790A7A020B5BD1EC457E26658BD714378AABCEFD0F9800EFC3CEBA814978928084A23287156A22997C09EA377E241F8E5401246A2761962B3A68512583B",
-  "descriptionLocation": "../../../gamesapi-swagger.json",
+  "descriptionHash": "21D22CCE42D1B41B605C7C71F96EC1F1CF92F4F61B7EDE10B11A934C9B5CC0E8879EAA55954CBCA1303DDA3DF838D3DE9C3368DC6291E38BFB802102C2AA6B99",
+  "descriptionLocation": "../../../server/Codebreaker.GameAPIs.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.16.0",
+  "kiotaVersion": "1.39.0",
   "clientClassName": "GamesAPIClient",
+  "typeAccessModifier": "Public",
   "clientNamespaceName": "Codebreaker.Client",
   "language": "CSharp",
   "usesBackingStore": false,
@@ -29,5 +30,6 @@
   ],
   "includePatterns": [],
   "excludePatterns": [],
-  "disabledValidationRules": []
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
 }
