@@ -1,3 +1,5 @@
+using Aspire.Hosting.Dotnet;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 builder.AddDockerComposeEnvironment("docker-compose");
@@ -14,12 +16,12 @@ var sqlServer = builder.AddSqlServer("sql")
     .AddDatabase("CodebreakerSql");   
 
 // step 2 done: configure the Game APIs project using the SQL Server container
-var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+var gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithReference(sqlServer)
     .WaitFor(sqlServer);
 
 // step 4 done: configure the Bot project using the Game APIs project
-builder.AddProject<Projects.CodeBreaker_Bot>("bot")
+builder.AddDotnetProject("bot", "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithReference(gameAPIs)
     .WaitFor(gameAPIs);
 
