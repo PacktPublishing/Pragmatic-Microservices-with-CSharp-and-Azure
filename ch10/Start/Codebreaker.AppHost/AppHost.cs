@@ -10,7 +10,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 CodebreakerSettings settings = new();
 builder.Configuration.GetSection("CodebreakerSettings").Bind(settings);
 
-var gameApis = builder.AddProject<Projects.Codebreaker_GameAPIs>(GamesAPIs)
+var gameApis = builder.AddDotnetProject(GamesAPIs, "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithHttpHealthCheck("/health")
     .WithEnvironment(EnvVarNames.DataStore, settings.DataStore.ToString())
     .WithEnvironment(EnvVarNames.StartupMode, settings.StartupMode.ToString())
@@ -92,7 +92,7 @@ var ConfigurePostgres = () =>
         .WaitFor(postgres);
 };
 
-builder.AddProject<Projects.CodeBreaker_Bot>(Bot)
+builder.AddDotnetProject(Bot, "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithExternalHttpEndpoints()
     .WithReference(gameApis)
     .WaitFor(gameApis);

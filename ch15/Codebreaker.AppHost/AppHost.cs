@@ -1,3 +1,5 @@
+using Aspire.Hosting.Dotnet;
+
 using Codebreaker.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -11,31 +13,31 @@ string cache = builder.Configuration["Cache"] ?? "Redis";  // options: Redis, Ga
 string botLoop = builder.Configuration.GetSection("Bot")["Loop"] ?? "false";
 string botDelay = builder.Configuration.GetSection("Bot")["Delay"] ?? "1000";
 
-IResourceBuilder<ProjectResource> gameAPIs;
-IResourceBuilder<ProjectResource> ranking;
+IResourceBuilder<DotnetProjectResource> gameAPIs;
+IResourceBuilder<DotnetProjectResource> ranking;
 
 if (startupMode == "OnPremises")
 {
     var kafka = builder.AddKafka("kafkamessaging");
 
-    gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+    gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(kafka)
         .WithEnvironment("DataStore", dataStore)
         .WithEnvironment("StartupMode", startupMode);
 
-    builder.AddProject<Projects.CodeBreaker_Bot>("bot")
+    builder.AddDotnetProject("bot", "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(gameAPIs)
         .WithEnvironment("Bot__Loop", botLoop)
         .WithEnvironment("Bot__Delay", botDelay);
 
-    var live = builder.AddProject<Projects.Codebreaker_Live>("live")
+    var live = builder.AddDotnetProject("live", "../Codebreaker.Live/Codebreaker.Live.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(kafka)
         .WithEnvironment("StartupMode", startupMode);
 
-    ranking = builder.AddProject<Projects.Codebreaker_Ranking>("ranking")
+    ranking = builder.AddDotnetProject("ranking", "../Codebreaker.Ranking/Codebreaker.Ranking.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(kafka)
         .WithEnvironment("StartupMode", startupMode);
@@ -50,7 +52,7 @@ else // Azure
  
     var eventHub = builder.AddCodebreakerEventHub(useEmulator != "UseAzure");
 
-    gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+    gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(insights)
         .WithReference(eventHub)
@@ -60,7 +62,7 @@ else // Azure
         .WaitFor(insights)
         .WaitFor(eventHub);
 
-    builder.AddProject<Projects.Codebreaker_BotQ>("bot")
+    builder.AddDotnetProject("bot", "../Codebreaker.BotQ/Codebreaker.BotQ.csproj")
         .WithReference(insights)
         .WithReference(storage.BotQueue)
         .WithReference(gameAPIs)
@@ -68,14 +70,14 @@ else // Azure
         .WithEnvironment("Bot__Delay", botDelay)
         .WaitFor(gameAPIs);
 
-    var live = builder.AddProject<Projects.Codebreaker_Live>("live")
+    var live = builder.AddDotnetProject("live", "../Codebreaker.Live/Codebreaker.Live.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(insights)
         .WithReference(eventHub)
         .WithReference(signalR)
         .WaitFor(gameAPIs);
 
-    ranking = builder.AddProject<Projects.Codebreaker_Ranking>("ranking")
+    ranking = builder.AddDotnetProject("ranking", "../Codebreaker.Ranking/Codebreaker.Ranking.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(insights)
         .WithReference(eventHub)
@@ -83,7 +85,7 @@ else // Azure
         .WaitFor(storage.Blob)
         .WaitFor(eventHub);
 
-    var liveClient = builder.AddProject<Projects.Codebreaker_Live_Blazor>("liveclient")
+    var liveClient = builder.AddDotnetProject("liveclient", "../Codebreaker.Live.Blazor/Codebreaker.Live.Blazor/Codebreaker.Live.Blazor.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(insights)
         .WithReference(live)

@@ -31,3 +31,7 @@ See https://github.com/PacktPublishing/Pragmatic-Microservices-with-CSharp-and-A
 An alternative would be to access the environment variable, and use the binding accordingly.
 
 Expecting updates with .NET Aspire 8.1
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

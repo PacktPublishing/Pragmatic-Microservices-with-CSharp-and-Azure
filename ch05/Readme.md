@@ -82,3 +82,7 @@ Verify if this is successful, using the Aspire dashboard, and checking *Details*
 ## Codebreaker diagrams
 
 [Docker containers](containerdiagram.md)
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

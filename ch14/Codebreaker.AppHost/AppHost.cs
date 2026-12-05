@@ -18,12 +18,18 @@ var redis = builder.AddRedis("redis")
 var cosmos = builder.AddAzureCosmosDB("codebreakercosmos")
     .AddCosmosDatabase("codebreaker");
 
-var live = builder.AddProject<Projects.Codebreaker_Live>("live", "https")
+var live = builder.AddDotnetProject("live", "../Codebreaker.Live/Codebreaker.Live.csproj", options =>
+{
+    options.LaunchProfileName = "https";
+})
     .WithExternalHttpEndpoints()
     .WithReference(insights)
     .WithReference(signalR);
 
-var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis", "https")
+var gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj", options =>
+{
+    options.LaunchProfileName = "https";
+})
     .WithExternalHttpEndpoints()
     .WithReference(cosmos)
     .WithReference(redis)
@@ -31,7 +37,7 @@ var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis", "ht
     .WithReference(live)
     .WithEnvironment("DataStore", dataStore);
 
-builder.AddProject<Projects.CodeBreaker_Bot>("bot")
+builder.AddDotnetProject("bot", "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithExternalHttpEndpoints()
     .WithReference(insights)
     .WithReference(gameAPIs);

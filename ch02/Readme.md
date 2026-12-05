@@ -29,3 +29,7 @@ This chapter requires using Visual Studio 2022 or Visual Studio Code and .NET As
 [Create a game](CreateAGame.md)
 
 [Set a move](SetMove.md)
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.
