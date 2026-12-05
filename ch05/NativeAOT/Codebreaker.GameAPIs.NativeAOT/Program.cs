@@ -25,6 +25,7 @@ app.MapGameEndpoints();
 
 app.Run();
 
+[JsonSerializable(typeof(GameError))]
 [JsonSerializable(typeof(IEnumerable<Game>))]
 [JsonSerializable(typeof(UpdateGameRequest))]
 [JsonSerializable(typeof(UpdateGameResponse))]
