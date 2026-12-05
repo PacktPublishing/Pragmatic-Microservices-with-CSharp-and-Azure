@@ -20,3 +20,7 @@ Working through the code with this chapter, you can start using the service and 
 ## Deploy the application to Microsoft Azure
 
 [See Deploy the application to Azure using azd](../Deploy2Azure.md)
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

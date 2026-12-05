@@ -31,9 +31,9 @@ public partial class Playground
 
     private int OpenMoves => Game.MaxMoves - MoveNumber;
 
-    private bool PlayButtonDisabled => _currentMove.Any(field =>
-           AvailableColors is not null && field.Color is null
-        || AvailableShapes is not null && field.Shape is null
+    private bool PlayButtonDisabled => _currentMove.Any(moveField =>
+           AvailableColors is not null && moveField.Color is null
+        || AvailableShapes is not null && moveField.Shape is null
     );
 
     private string KeyPegsFormat => Game.NumberCodes > 4 ? "three-two" : "two-two";

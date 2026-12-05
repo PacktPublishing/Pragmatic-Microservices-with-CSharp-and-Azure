@@ -12,14 +12,14 @@ var builder = DistributedApplication.CreateBuilder(args);
 CodebreakerSettings settings = new();
 builder.Configuration.GetSection("CodebreakerSettings").Bind(settings);
 
-var gameApis = builder.AddProject<Projects.Codebreaker_GameAPIs>(GamesAPIs)
+var gameApis = builder.AddDotnetProject(GamesAPIs, "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithHttpHealthCheck("/health")
     .WithEnvironment(EnvVarNames.DataStore, settings.DataStore.ToString())
     .WithEnvironment(EnvVarNames.TelemetryMode, settings.Telemetry.ToString())
     .WithEnvironment(EnvVarNames.Caching, settings.Caching.ToString())
     .WithExternalHttpEndpoints();
 
-var bot = builder.AddProject<Projects.CodeBreaker_Bot>(Bot)
+var bot = builder.AddDotnetProject(Bot, "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints()
     .WithReference(gameApis)

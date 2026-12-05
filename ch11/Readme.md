@@ -21,3 +21,7 @@ Working through the code with this chapter, you can start using the Start folder
 ## Running the solution
 
 To run the solution, running the application with Prometheus and Grafana, switch to the *Prometheus* environment (see `launchsettings.json` with the AppHost project)
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

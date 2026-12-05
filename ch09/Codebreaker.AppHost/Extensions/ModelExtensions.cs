@@ -1,11 +1,13 @@
-﻿using Codebreaker.ServiceDefaults;
+﻿using Aspire.Hosting.Dotnet;
+
+using Codebreaker.ServiceDefaults;
 
 using static Codebreaker.ServiceDefaults.ServiceNames;
 
 namespace Codebreaker.AppHost.Extensions;
 internal static class ModelExtensions
 {
-    public static void ConfigurePostgres(this IDistributedApplicationBuilder builder, IResourceBuilder<ProjectResource> gameApis)
+    public static void ConfigurePostgres(this IDistributedApplicationBuilder builder, IResourceBuilder<DotnetProjectResource> gameApis)
     {
         var postgres = builder.AddPostgres(PostgresResourceName)
             .WithDataVolume(PostgresDataVolume)
@@ -22,7 +24,7 @@ internal static class ModelExtensions
             .WaitFor(postgres);
     }
 
-    public static void ConfigureSqlServer(this IDistributedApplicationBuilder builder, IResourceBuilder<ProjectResource> gameApis)
+    public static void ConfigureSqlServer(this IDistributedApplicationBuilder builder, IResourceBuilder<DotnetProjectResource> gameApis)
     {
         var sqlDB = builder.AddSqlServer(SqlResourceName)
             .WithDataVolume(SqlDataVolume)
@@ -32,7 +34,7 @@ internal static class ModelExtensions
             .WaitFor(sqlDB);
     }
 
-    public static void ConfigureCosmos(this IDistributedApplicationBuilder builder, IResourceBuilder<ProjectResource> gameApis, EmulatorOption emulatorOption)
+    public static void ConfigureCosmos(this IDistributedApplicationBuilder builder, IResourceBuilder<DotnetProjectResource> gameApis, EmulatorOption emulatorOption)
     {
         IResourceBuilder<AzureCosmosDBResource>? cosmos = null;
 

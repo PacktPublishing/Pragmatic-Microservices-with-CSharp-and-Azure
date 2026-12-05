@@ -1,10 +1,10 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var apiService = builder.AddProject<Projects.AspireSample_ApiService>("apiservice")
+var apiService = builder.AddDotnetProject("apiservice", "../AspireSample.ApiService/AspireSample.ApiService.csproj")
     .WithReplicas(3)
     .WithHttpHealthCheck("/health");
 
-builder.AddProject<Projects.AspireSample_Web>("webfrontend")
+builder.AddDotnetProject("webfrontend", "../AspireSample.Web/AspireSample.Web.csproj")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
     .WithReference(apiService)

@@ -26,3 +26,7 @@ Some Azure Developer CLI features might change. See the current state with these
 - [azd pipeline config uses GitHub repository variables instead of secrets](https://github.com/Azure/azure-dev/issues/3586)
 - [UnmatchedPrincipalType in .NET Aspire application with azd provision in GitHub action](https://github.com/Azure/azure-dev/issues/3581)
 - [azd pipeline config requires a github/workflows folder in the projects folder](https://github.com/Azure/azure-dev/issues/3579)
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

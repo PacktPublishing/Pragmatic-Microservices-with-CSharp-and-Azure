@@ -6,43 +6,43 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Aspire.Hosting.Azure.AppContainers" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.AppService" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Azure.AppService" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Docker" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Garnet" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Garnet" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Keycloak" Version="13.2.0-preview.1.26170.3" />
-    <PackageVersion Include="Aspire.Hosting.Kubernetes" Version="13.2.0-preview.1.26170.3" />
+    <PackageVersion Include="Aspire.Hosting.Kubernetes" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Valkey" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Microsoft.Azure.Cosmos" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Azure.Messaging.EventHubs" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Azure.Storage.Queues" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Confluent.Kafka" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Valkey" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Microsoft.Azure.Cosmos" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Azure.Messaging.EventHubs" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Azure.Storage.Queues" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Confluent.Kafka" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure.AppConfiguration" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure.ApplicationInsights" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure.CosmosDB" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.EventHubs" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Azure.EventHubs" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure.KeyVault" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.SignalR" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Azure.SignalR" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.Azure.Sql" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.MongoDB" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.MySql" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Hosting.Kafka" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="13.2.0" />
-    <PackageVersion Include="Aspire.Hosting.Redis" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.MySql" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Kafka" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.1" />
     <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Testing" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.1" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.Cosmos" Version="17.0.1" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="17.0.1" />
     <PackageVersion Include="Aspire.MongoDB.Driver.v3" Version="9.5.2" />
     <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Pomelo.EntityFrameworkCore.MySql" Version="13.2.0" />
-    <PackageVersion Include="Aspire.StackExchange.Redis" Version="13.2.0" />
-    <PackageVersion Include="Aspire.StackExchange.Redis.DistributedCaching" Version="13.2.0" />
+    <PackageVersion Include="Aspire.Pomelo.EntityFrameworkCore.MySql" Version="17.0.1" />
+    <PackageVersion Include="Aspire.StackExchange.Redis" Version="17.0.1" />
+    <PackageVersion Include="Aspire.StackExchange.Redis.DistributedCaching" Version="17.0.1" />
     <PackageVersion Include="Azure.Data.AppConfiguration" Version="1.7.0" />
     <PackageVersion Include="Azure.Identity" Version="1.18.0" />
     <PackageVersion Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
@@ -59,28 +59,28 @@
     <PackageVersion Include="Grpc.Net.ClientFactory" Version="2.71.0" />
     <PackageVersion Include="Grpc.Tools" Version="2.76.0" />
     <PackageVersion Include="Google.Protobuf" Version="3.33.1" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Authorization" Version="9.0.5" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.QuickGrid" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authorization" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.QuickGrid" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Authentication.WebAssembly.Msal" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Authentication.WebAssembly.Msal" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Azure.AppConfiguration.AspNetCore" Version="8.4.0" />
     <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.64.0" />
     <PackageVersion Include="Microsoft.Azure.SignalR" Version="1.32.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Cosmos" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.0" />
@@ -94,12 +94,15 @@
     <PackageVersion Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery.Yarp" Version="11.0.0" />
     <PackageVersion Include="Microsoft.FeatureManagement.AspNetCore" Version="4.8.0" />
     <PackageVersion Include="Microsoft.Identity.Web.UI" Version="4.0.1" />
     <PackageVersion Include="Microsoft.Identity.Web" Version="4.0.1" />
     <PackageVersion Include="Microsoft.Identity.Web.DownstreamApi" Version="4.0.1" />
+    <PackageVersion Include="Microsoft.Identity.Client" Version="4.61.3" />
     <PackageVersion Include="Microsoft.Kiota.Http.HttpClientLibrary" Version="2.2.0" />
     <PackageVersion Include="Microsoft.Kiota.Serialization.Form" Version="2.2.0" />
     <PackageVersion Include="Microsoft.Kiota.Serialization.Json" Version="2.2.0" />

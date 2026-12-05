@@ -22,7 +22,7 @@ if (startupMode == "OnPremises")
     var cosmos = builder.AddAzureCosmosDB("codebreakercosmos")
         .AddCosmosDatabase("codebreaker");
 
-    var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+    var gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(sqlServer)
         .WithReference(redis)
@@ -30,18 +30,18 @@ if (startupMode == "OnPremises")
         .WithEnvironment("DataStore", dataStore)
         .WithEnvironment("StartupMode", startupMode);
 
-    builder.AddProject<Projects.CodeBreaker_Bot>("bot")
+    builder.AddDotnetProject("bot", "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(gameAPIs)
         .WithEnvironment("Bot__Loop", botLoop)
         .WithEnvironment("Bot__Delay", botDelay);
 
-    var live = builder.AddProject<Projects.Codebreaker_Live>("live")
+    var live = builder.AddDotnetProject("live", "../Codebreaker.Live/Codebreaker.Live.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(kafka)
         .WithEnvironment("StartupMode", startupMode);
 
-    builder.AddProject<Projects.Codebreaker_Ranking>("ranking")
+    builder.AddDotnetProject("ranking", "../Codebreaker.Ranking/Codebreaker.Ranking.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(cosmos)
         .WithReference(kafka)
@@ -63,7 +63,7 @@ else
     var cosmos = builder.AddAzureCosmosDB("codebreakercosmos")
         .AddCosmosDatabase("codebreaker");
 
-    var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+    var gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(cosmos)
         .WithReference(redis)
@@ -72,20 +72,20 @@ else
         .WithEnvironment("DataStore", dataStore)
         .WithEnvironment("StartupMode", startupMode);
 
-    builder.AddProject<Projects.Codebreaker_BotQ>("bot")
+    builder.AddDotnetProject("bot", "../Codebreaker.BotQ/Codebreaker.BotQ.csproj")
         .WithReference(insights)
         .WithReference(botQueue)
         .WithReference(gameAPIs)
         .WithEnvironment("Bot__Loop", botLoop)
         .WithEnvironment("Bot__Delay", botDelay);
 
-    var live = builder.AddProject<Projects.Codebreaker_Live>("live")
+    var live = builder.AddDotnetProject("live", "../Codebreaker.Live/Codebreaker.Live.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(insights)
         .WithReference(eventHub)
         .WithReference(signalR);
 
-    builder.AddProject<Projects.Codebreaker_Ranking>("ranking")
+    builder.AddDotnetProject("ranking", "../Codebreaker.Ranking/Codebreaker.Ranking.csproj")
         .WithExternalHttpEndpoints()
         .WithReference(cosmos)
         .WithReference(insights)

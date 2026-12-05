@@ -14,11 +14,11 @@ var appConfig = builder.AddAzureAppConfiguration("codebreakerconfig");
 
 var keyVault = builder.AddAzureKeyVault("codebreakervault");
 
-var initAppConfig = builder.AddProject<Projects.Codebreaker_InitalizeAppConfig>("initappconfig")
+var initAppConfig = builder.AddDotnetProject("initappconfig", "../Codebreaker.InitalizeAppConfig/Codebreaker.InitalizeAppConfig.csproj")
     .WithReference(appConfig)
     .WaitFor(appConfig);
 
-var gameApis = builder.AddProject<Projects.Codebreaker_GameAPIs>(GamesAPIs)
+var gameApis = builder.AddDotnetProject(GamesAPIs, "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithHttpHealthCheck("/health")
     .WithEnvironment(EnvVarNames.DataStore, settings.DataStore.ToString())
     .WithEnvironment(EnvVarNames.StartupMode, settings.StartupMode.ToString())
@@ -102,7 +102,7 @@ var ConfigurePostgres = () =>
         .WaitFor(postgres);
 };
 
-builder.AddProject<Projects.CodeBreaker_Bot>(Bot)
+builder.AddDotnetProject(Bot, "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithExternalHttpEndpoints()
     .WithReference(gameApis)
     .WithReference(appConfig)

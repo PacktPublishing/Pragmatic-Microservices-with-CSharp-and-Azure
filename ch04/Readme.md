@@ -17,3 +17,7 @@ The new code is in the client folder. Here you find these projects:
 * Codebreaker.Client.Console – a new console application which references the client library and can be used to play the game.
 * Codebreaker.GamesApis.Kiota – this is a client library which can be used as an alternative to Codebreaker.GameApis.Client with generated code.
 * Codebreaker.Kiota.Console – a console application which uses the Kiota client library.
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

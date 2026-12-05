@@ -13,3 +13,7 @@ In the ch07 folder you’ll see these projects with the final result of this cha
 * Codebreaker.Bot - this is the implementation of the bot service which plays games. This project is enhanced with Azure App Configuration as well.
 
 You can start with the results from the previous chapter to work on your own through this chapter.
+
+## Aspire 17 and .NET 11 update
+
+This chapter is updated for .NET Aspire 17.0.1 and .NET 11. AppHost projects use Microsoft.NET.Sdk, the Aspire hosting packages, and path-based AddDotnetProject registrations where project resources are configured.

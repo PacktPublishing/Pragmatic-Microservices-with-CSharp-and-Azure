@@ -11,7 +11,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 CodebreakerSettings settings = new();
 builder.Configuration.GetSection("CodebreakerSettings").Bind(settings);
 
-var gameApis = builder.AddProject<Projects.Codebreaker_GameAPIs>(GamesAPIs)
+var gameApis = builder.AddDotnetProject(GamesAPIs, "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithHttpHealthCheck("/health")
     .WithEnvironment(EnvVarNames.DataStore, settings.DataStore.ToString())
     .WithEnvironment(EnvVarNames.TelemetryMode, settings.Telemetry.ToString())
@@ -19,7 +19,7 @@ var gameApis = builder.AddProject<Projects.Codebreaker_GameAPIs>(GamesAPIs)
     .WithEnvironment(EnvVarNames.LiveGameMonitoring, settings.LiveGameMonitoring.ToString())
     .WithExternalHttpEndpoints();
 
-var bot = builder.AddProject<Projects.CodeBreaker_Bot>(Bot)
+var bot = builder.AddDotnetProject(Bot, "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithHttpHealthCheck("/health")
     .WithExternalHttpEndpoints()
     .WithReference(gameApis)
@@ -28,13 +28,13 @@ var bot = builder.AddProject<Projects.CodeBreaker_Bot>(Bot)
 
 if (settings.LiveGameMonitoring == LiveGameMonitoringType.SignalR || settings.LiveGameMonitoring == LiveGameMonitoringType.SignalRWithAzure)
 {
-    var live = builder.AddProject<Projects.Codebreaker_Live>(LiveGameMonitoring)
+    var live = builder.AddDotnetProject(LiveGameMonitoring, "../Codebreaker.Live/Codebreaker.Live.csproj")
         .WithHttpHealthCheck("/health")
         .WithExternalHttpEndpoints()
         .WithEnvironment(EnvVarNames.LiveGameMonitoring, settings.LiveGameMonitoring.ToString())
         .WithEnvironment(EnvVarNames.TelemetryMode, settings.Telemetry.ToString());
 
-    var liveClient = builder.AddProject<Projects.Codebreaker_Blazor_LiveClient>("liveclient")
+    var liveClient = builder.AddDotnetProject("liveclient", "../Codebreaker.Blazor.LiveClient/Codebreaker.Blazor.LiveClient.csproj")
         .WithReference(live)
         .WaitFor(live);
 

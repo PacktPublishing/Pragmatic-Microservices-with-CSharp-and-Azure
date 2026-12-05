@@ -2,7 +2,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 string dataStore = builder.Configuration["DataStore"] ?? "InMemory";
 
-string sqlPassword = builder.Configuration["SqlPassword"] ?? throw new InvalidOperationException("could not read password");
+var sqlPassword = builder.AddParameter("SqlPassword", secret: true);
 
 var sqlServer = builder.AddSqlServer("sql", sqlPassword)
     .WithVolume("volume.codebreaker.sql", "/var/opt/mssql")
@@ -10,19 +10,19 @@ var sqlServer = builder.AddSqlServer("sql", sqlPassword)
 
 var prometheus = builder.AddContainer("prometheus", "prom/prometheus")
        .WithBindMount("../prometheus", "/etc/prometheus")
-       .WithHttpEndpoint(containerPort: 9090, hostPort: 9090);
+       .WithHttpEndpoint(targetPort: 9090, port: 9090);
 
 var grafana = builder.AddContainer("grafana", "grafana/grafana")
                      .WithBindMount("../grafana/config", "/etc/grafana")
                      .WithBindMount("../grafana/dashboards", "/var/lib/grafana/dashboards")
-                     .WithHttpEndpoint(containerPort: 3000, hostPort: 3000, name: "grafana-http");
+                     .WithHttpEndpoint(targetPort: 3000, port: 3000, name: "grafana-http");
 
 var redis = builder.AddRedis("redis");
 
-var live = builder.AddProject<Projects.Codebreaker_Live>("live");
+var live = builder.AddDotnetProject("live", "../Codebreaker.Live/Codebreaker.Live.csproj");
 
 
-var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
+var gameAPIs = builder.AddDotnetProject("gameapis", "../Codebreaker.GameAPIs/Codebreaker.GameAPIs.csproj")
     .WithReference(live)
     .WithReference(sqlServer)
     .WithReference(redis)
@@ -30,13 +30,13 @@ var gameAPIs = builder.AddProject<Projects.Codebreaker_GameAPIs>("gameapis")
     .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("grafana-http"))
     .WithReplicas(1);
 
-builder.AddProject<Projects.Codebreaker_SqlServerMigration>("sqlmigration")
+builder.AddDotnetProject("sqlmigration", "../Codebreaker.SqlServerMigration/Codebreaker.SqlServerMigration.csproj")
     .WithReference(sqlServer);
 
-builder.AddProject<Projects.CodeBreaker_Blazor_Host>("blazor")
+builder.AddDotnetProject("blazor", "../CodeBreaker.Blazor.Host/CodeBreaker.Blazor.Host.csproj")
     .WithReference(gameAPIs);
 
-builder.AddProject<Projects.CodeBreaker_Bot>("bot")
+builder.AddDotnetProject("bot", "../CodeBreaker.Bot/CodeBreaker.Bot.csproj")
     .WithReference(gameAPIs);
 
 builder.Build().Run();
